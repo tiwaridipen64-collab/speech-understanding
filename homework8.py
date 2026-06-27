@@ -1,0 +1,36 @@
+import numpy as np
+
+def waveform_to_frames(waveform, frame_length, step):
+    '''
+    Chop a waveform into overlapping frames.
+    '''
+    num_frames = (len(waveform) - frame_length) // step + 1
+
+    frames = np.zeros((num_frames, frame_length))
+
+    for i in range(num_frames):
+        start = i * step
+        frames[i] = waveform[start:start + frame_length]
+
+    return frames
+
+
+def frames_to_mstft(frames):
+    '''
+    Take the magnitude FFT of every row of the frames matrix.
+    '''
+    mstft = np.abs(np.fft.fft(frames, axis=1))
+    return mstft
+
+
+def mstft_to_spectrogram(mstft):
+    '''
+    Convert max(0.001*amax(mstft), mstft) to decibels.
+    '''
+    # Prevent values smaller than 0.001 * maximum
+    mstft = np.maximum(0.001 * np.amax(mstft), mstft)
+
+    # Convert to decibels
+    spectrogram = 20 * np.log10(mstft)
+
+    return spectrogram
